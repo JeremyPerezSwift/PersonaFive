@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -45,80 +46,13 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private fun DrawScope.avatarBlackBox(): Outline {
-    val shape: Shape = GenericShape { size, _ ->
-        moveTo(0f, 8.dp.toPx())
-        lineTo(size.width - 12.dp.toPx(), 40f)
-        lineTo(size.width, size.height - 30.dp.toPx())
-        lineTo(18.dp.toPx(), size.height)
-        close()
-    }
-    return shape.createOutline(
-        size = size,
-        layoutDirection = layoutDirection,
-        density = this
-    )
-}
 
-private fun DrawScope.avatarWhiteBox(): Outline {
-    val shape: Shape = GenericShape { size, _ ->
-        moveTo(12.dp.toPx(), 14.dp.toPx())
-        lineTo(size.width - 22.dp.toPx(), 8.dp.toPx())
-        lineTo(size.width - 10.dp.toPx(), size.height - 18.dp.toPx())
-        lineTo(27.dp.toPx(), size.height - 8.dp.toPx())
-        close()
-    }
-
-    return shape.createOutline(
-        size = size,
-        layoutDirection = layoutDirection,
-        density = this
-    )
-}
-
-private fun DrawScope.avatarColoredBox(): Outline {
-    val shape: Shape = GenericShape { size, _ ->
-        moveTo(20.dp.toPx(), 20.dp.toPx())
-        lineTo(size.width - 30.dp.toPx(), 13.dp.toPx())
-        lineTo(size.width - 19.dp.toPx(), size.height - 25.dp.toPx())
-        lineTo(35.dp.toPx(), size.height - 15.dp.toPx())
-        close()
-    }
-    return shape.createOutline(
-        size = size,
-        layoutDirection = layoutDirection,
-        density = this
-    )
-}
 
 @Composable
 fun Greeting() {
     val personaRed = Color(0xFFC41001)
     val avatarPink = Color(0xFFE985A7)
-
-    fun outerBox(): Shape = GenericShape { size, _ ->
-        moveTo(31.7f, 3.1f)
-        lineTo(size.width, 0f)
-        lineTo(size.width - 23f, size.height)
-        lineTo(0f, size.height - 8f)
-        close()
-    }
-
-    fun Density.outerBox(): Shape = GenericShape { size, _ ->
-        moveTo(1.7f.dp.toPx(), 3.1f.dp.toPx())
-        lineTo(size.width, 0f)
-        lineTo(size.width - 23f.dp.toPx(), size.height)
-        lineTo(0f, size.height - 8f.dp.toPx())
-        close()
-    }
-
-    fun Density.innerBox(): Shape = GenericShape { size, _ ->
-        moveTo(33f.dp.toPx(), 7.7f.dp.toPx())
-        lineTo(size.width - 13f.dp.toPx(), 3.7f.dp.toPx())
-        lineTo(size.width - 25.7f.dp.toPx(), size.height - 4.6f.dp.toPx())
-        lineTo(20.4f.dp.toPx(), size.height - 12f.dp.toPx())
-        close()
-    }
+    val density = LocalDensity.current
 
     Box(
         modifier = Modifier
@@ -151,24 +85,14 @@ fun Greeting() {
                     modifier = Modifier
                         .size(
                             width = 125.dp,
-                            height = 105.dp
+                            height = 95.dp
                         )
+                        .padding(end = 10.dp)
                         .drawBehind {
-                            drawOutline(
-                                outline = avatarBlackBox(),
-                                color = Color.Black
-                            )
-
-//                            drawOutline(
-//                                outline = avatarWhiteBox(),
-//                                color = Color.White
-//                            )
-//
-//                            drawOutline(
-//                                outline = avatarColoredBox(),
-//                                color = avatarPink
-//                            )
+                            drawOutline(outline = avatarBlackBox(), color = Color.Black)
+                            drawOutline(outline = avatarWhiteBox(), color = Color.White)
                         }
+                        .clip(density.avatarClipBox())
                 ) {
                     Image(
                         painter = painterResource(R.drawable.ann),
@@ -186,31 +110,19 @@ fun Greeting() {
                 }
 
                 Text(
-                    text = "Aren't we meeting up today? I'm at the underground mall in Shibuya right now.",
+                    text = "Aren't we meeting up today? I'm at the underground mall in Shibuya right now. Aren't we meeting up today? I'm at the underground mall in Shibuya right now.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.White,
                     modifier = Modifier
                         .weight(1f)
                         .drawBehind {
-                            val outerOutline = outerBox().createOutline(
-                                size = size,
-                                layoutDirection = layoutDirection,
-                                density = this
-                            )
-
-                            val innerOutline = innerBox().createOutline(
-                                size = size,
-                                layoutDirection = layoutDirection,
-                                density = this
-                            )
-
                             drawOutline(
-                                outline = outerOutline,
+                                outline = messageOuterBox(),
                                 color = Color.White
                             )
 
                             drawOutline(
-                                outline = innerOutline,
+                                outline = messageInnerBox(),
                                 color = Color.Black
                             )
                         }
